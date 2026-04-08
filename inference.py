@@ -114,10 +114,11 @@ def env_step(query: str) -> dict:
 # ---------------------------------------------------------------------------
 
 def run_task(task_name: str) -> float:
-    print(f"[START {task_name}]")
+    print(f"[START] task={task_name}", flush=True)
 
     obs = env_reset(task_name)
     final_reward = 0.0
+    step_num = 0
 
     for step_num in range(1, MAX_STEPS + 1):
         user_prompt = build_user_prompt(obs)
@@ -141,12 +142,12 @@ def run_task(task_name: str) -> float:
         obs = result["observation"]
 
         final_reward = reward
-        print(f"[STEP {step_num} | reward={reward:.4f} | done={done}]")
+        print(f"[STEP] step={step_num} reward={reward:.4f}", flush=True)
 
         if done:
             break
 
-    print(f"[END {task_name} | final_reward={final_reward:.4f}]")
+    print(f"[END] task={task_name} score={final_reward:.4f} steps={step_num}", flush=True)
     return final_reward
 
 
