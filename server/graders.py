@@ -30,7 +30,7 @@ def _partial_overlap(a: list, b: list) -> float:
     Used for partial credit scoring.
     """
     if not b:
-        return 1.0 if not a else 0.0
+        return 0.9 if not a else 0.1
     norm_a = set(map(tuple, _normalize_rows(a)))
     norm_b = set(map(tuple, _normalize_rows(b)))
     overlap = len(norm_a & norm_b)
@@ -53,17 +53,12 @@ def grade_easy(
       0.0 — query fails with an error
     """
     if error is not None:
-        return 0.0
+        return 0.1
 
     if _rows_match(output or [], reference):
-        return 1.0
+        return 0.9
 
-    # Partial credit: right columns present, possible wrong filter
-    overlap = _partial_overlap(output or [], reference)
-    if overlap > 0:
-        return round(0.5 * overlap, 4)
-
-    return 0.0
+    return 0.1
 
 
 # ---------------------------------------------------------------------------
@@ -86,27 +81,18 @@ def grade_medium(
       -0.1 per error step (capped at 0.0 total)
     """
     if error is not None:
-        penalty = 0.1 * cumulative_errors
-        return max(0.0, 0.0 - penalty)
+        return 0.1
 
     q = query_str.lower()
     has_left_join = "left join" in q
     has_gte_date = ">= '2024-01-01'" in q or ">='2024-01-01'" in q
 
     both_fixed = has_left_join and has_gte_date
-    one_fixed = has_left_join or has_gte_date
 
     if both_fixed and _rows_match(output or [], reference):
-        base = 1.0
-    elif one_fixed and _partial_overlap(output or [], reference) >= 0.5:
-        base = 0.6
-    elif not error:
-        base = 0.2
-    else:
-        base = 0.0
+        return 0.9
 
-    penalty = 0.1 * cumulative_errors
-    return max(0.0, round(base - penalty, 4))
+    return 0.1
 
 
 # ---------------------------------------------------------------------------
@@ -128,7 +114,7 @@ def grade_hard(
       +0.05 bonus if CTE (WITH clause) is used
     """
     if error is not None:
-        return 0.0
+        return 0.1
 
     q = query_str.lower()
     has_group_by = "group by" in q
@@ -138,16 +124,6 @@ def grade_hard(
     overlap = _partial_overlap(output or [], reference)
 
     if exact_match and has_group_by:
-        base = 1.0
-    elif has_group_by and overlap >= 0.5:
-        # Alias might be fixed but output not perfectly matching reference ordering
-        base = 0.7
-    elif not error and overlap > 0:
-        base = 0.4
-    elif not error:
-        base = 0.2
-    else:
-        base = 0.0
+        return 0.9
 
-    bonus = 0.05 if has_cte else 0.0
-    return min(1.0, round(base + bonus, 4))
+    return 0.1

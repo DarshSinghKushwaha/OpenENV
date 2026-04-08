@@ -155,7 +155,7 @@ def test_broken_query_fails(base: str, task: str) -> bool:
             if field not in result:
                 print(f"  [{task}] /step missing field '{field}'  {FAIL}")
                 return False
-        print(f"  [{task}] broken query step (reward={reward:.4f})  {PASS}")
+        print(f"  [{task}] broken query step reward={reward}  {PASS}")
         return True
     except Exception as exc:
         print(f"  [{task}] broken query step error: {exc}  {FAIL}")
@@ -175,7 +175,7 @@ def test_golden_fix_scores_high(base: str, task: str) -> bool:
         min_r = MIN_PASS_REWARD[task]
         ok = reward >= min_r
         status = PASS if ok else FAIL
-        print(f"  [{task}] golden fix reward={reward:.4f} (need>={min_r})  {status}")
+        print(f"  [{task}] golden fix reward={reward} (need>={min_r})  {status}")
         if not ok:
             print(f"          done={done}  info={result.get('info')}")
         return ok
@@ -185,14 +185,14 @@ def test_golden_fix_scores_high(base: str, task: str) -> bool:
 
 
 def test_wrong_query_gives_nonperfect(base: str, task: str) -> bool:
-    """A completely wrong query should not give reward=1.0."""
+    """A completely wrong query should not give reward=1."""
     try:
         reset_env(base, task)
         result = step_env(base, "SELECT 1;")
         reward = result["reward"]
-        ok = reward < 1.0
+        ok = reward < 1
         status = PASS if ok else FAIL
-        print(f"  [{task}] wrong query reward={reward:.4f} (<1.0)  {status}")
+        print(f"  [{task}] wrong query reward={reward} (<1)  {status}")
         return ok
     except Exception as exc:
         print(f"  [{task}] wrong query test error: {exc}  {FAIL}")

@@ -117,7 +117,7 @@ def run_task(task_name: str) -> float:
     print(f"[START] task={task_name}", flush=True)
 
     obs = env_reset(task_name)
-    final_reward = 0.0
+    final_reward = 0
     step_num = 0
 
     for step_num in range(1, MAX_STEPS + 1):
@@ -142,12 +142,12 @@ def run_task(task_name: str) -> float:
         obs = result["observation"]
 
         final_reward = reward
-        print(f"[STEP] step={step_num} reward={reward:.4f}", flush=True)
+        print(f"[STEP] step={step_num} reward={reward}", flush=True)
 
         if done:
             break
 
-    print(f"[END] task={task_name} score={final_reward:.4f} steps={step_num}", flush=True)
+    print(f"[END] task={task_name} score={final_reward} steps={step_num}", flush=True)
     return final_reward
 
 
@@ -167,7 +167,7 @@ def main():
     print("=" * 60)
     print("Summary:")
     for task_name, score in all_scores.items():
-        print(f"  {task_name}: {score:.4f}")
+        print(f"  {task_name}: {score}")
     print("=" * 60)
 
 
